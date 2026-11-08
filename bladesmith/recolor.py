@@ -136,6 +136,16 @@ def effect_copy(game: Game, source: str, target: str, spec: dict, mi_targets: di
         if len(donor) != len(mine):
             raise PresetError("lut_from: tables differ in size")
         eff.patches.append(BytePatch("ColorCurve LUT", _floats(*mine), _floats(*donor)))
+    if "user_floats" in spec:
+        # defaults of the system's user parameters (ExposedParameters.ParameterData), e.g. a trail's UE_MaxTime
+        sysx = next(e for e in mapped["Exports"] if e.get("ObjectName") == source.rsplit("/", 1)[1])
+        ep = prop(sysx["Data"], "ExposedParameters")["Value"]
+        old = bytes(int(x["Value"]) for x in prop(ep, "ParameterData")["Value"])
+        new = _floats(*spec["user_floats"])
+        if len(new) != len(old):
+            raise PresetError(f"user_floats: the system has {len(old) // 4} values, got {len(spec['user_floats'])}")
+        eff.patches.append(BytePatch("user parameter defaults", struct.pack("<i", len(old)) + old,
+                                     struct.pack("<i", len(new)) + new, every=True))  # the store is serialized twice
     for lit in spec.get("literals", []):
         raw = spawn_literals(mapped, lit["emitter"], lit.get("script", "SpawnScript"))
         s, vals = lit["start"], lit["values"]
@@ -157,8 +167,9 @@ def apply_patches(uexp: Path, patches: list[BytePatch]) -> None:
 
 
 def plan(game: Game, preset: dict, fx_folder: str) -> tuple[dict[str, str], list[RecoloredEffect], dict[str, Asset]]:
-    """-> (original system package -> copy package, effect copies, material copies by package)."""
-    folder = fx_folder.rstrip("/")
+    """-> (original system package -> copy package, effect copies, material copies by package).
+    A preset's "subfolder" keeps its copies apart from another preset's copies of the same effects."""
+    folder = fx_folder.rstrip("/") + (f"/{preset['subfolder']}" if preset.get("subfolder") else "")
     mi_targets, materials = {}, {}
     for name, params in preset.get("materials", {}).items():
         src = game.resolve(name)  # a name, or the full path when two materials share the name
