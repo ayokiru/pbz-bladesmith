@@ -78,8 +78,13 @@ class Builder:
                 if not b.bp or not s.mesh:
                     raise ops.RecipeError(f"slot {i}: missing blueprint or skin mesh")
                 dropped = ops.set_blade_mesh(self._asset(b.bp), s.mesh)
+                kept = []
+                if w.get("skin_offset") and s.bp:
+                    # the skin's own grip offset: its mesh sits right in the hand only with it
+                    kept = ops.copy_mesh_transform(self._asset(s.bp), self._asset(b.bp))
                 self.log.append(f"  slot {i}: {b.mesh.rsplit('/', 1)[1] if b.mesh else '?'} -> {s.mesh.rsplit('/', 1)[1]}"
-                                + (f" (dropped {', '.join(dropped)})" if dropped else ""))
+                                + (f" (dropped {', '.join(dropped)})" if dropped else "")
+                                + (f" (skin's {', '.join(kept)})" if kept else ""))
             if w.get("scabbard"):
                 for i in slots:
                     s = skin.slots[min(i, len(skin.slots) - 1)]

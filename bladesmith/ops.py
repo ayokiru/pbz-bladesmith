@@ -29,6 +29,16 @@ def set_blade_mesh(bp: Asset, mesh_package: str) -> list[str]:
     return dropped
 
 
+def copy_mesh_transform(src: Asset, dst: Asset) -> list[str]:
+    """Copy the 'Weapon Mesh' offset/rotation/scale of one blade blueprint onto another."""
+    props = [copy.deepcopy(p) for p in src.export("Weapon Mesh")["Data"] if p["Name"] in TRANSFORM]
+    wm = dst.export("Weapon Mesh")
+    wm["Data"] = [p for p in wm["Data"] if p["Name"] not in TRANSFORM] + props
+    for p in props:
+        dst.ensure_name(p["Name"])
+    return [p["Name"] for p in props]
+
+
 def set_blade_material(bp: Asset, mi_package: str) -> None:
     """Give the blueprint's 'Weapon Mesh' its own material for slot 0 (OverrideMaterials), so only this weapon
     changes color; the mesh and every other weapon using it keep the original material."""
