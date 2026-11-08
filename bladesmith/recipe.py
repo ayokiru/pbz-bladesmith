@@ -82,6 +82,11 @@ class Builder:
                 if w.get("skin_offset") and s.bp:
                     # the skin's own grip offset: its mesh sits right in the hand only with it
                     kept = ops.copy_mesh_transform(self._asset(s.bp), self._asset(b.bp))
+                shift = (w.get("grip_shift") or {}).get(str(i))
+                if shift is not None:
+                    # cm along the blade (local Z): where the hand closes on a hilt the base's animations hold differently
+                    ops.shift_mesh(self._asset(b.bp), float(shift))
+                    kept.append(f"grip shift {shift}")
                 self.log.append(f"  slot {i}: {b.mesh.rsplit('/', 1)[1] if b.mesh else '?'} -> {s.mesh.rsplit('/', 1)[1]}"
                                 + (f" (dropped {', '.join(dropped)})" if dropped else "")
                                 + (f" (skin's {', '.join(kept)})" if kept else ""))

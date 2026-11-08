@@ -39,6 +39,15 @@ def copy_mesh_transform(src: Asset, dst: Asset) -> list[str]:
     return [p["Name"] for p in props]
 
 
+def shift_mesh(bp: Asset, dz: float) -> None:
+    """Move the blueprint's 'Weapon Mesh' along its local Z by dz (needs a RelativeLocation, e.g. from skin_offset)."""
+    loc = next((p for p in bp.export("Weapon Mesh")["Data"] if p["Name"] == "RelativeLocation"), None)
+    if loc is None:
+        raise RecipeError("grip_shift needs the blade's offset: add \"skin_offset\": true")
+    v = loc["Value"][0]["Value"]
+    v["Z"] = float(str(v.get("Z", 0)).replace("+", "")) + dz
+
+
 def set_blade_material(bp: Asset, mi_package: str) -> None:
     """Give the blueprint's 'Weapon Mesh' its own material for slot 0 (OverrideMaterials), so only this weapon
     changes color; the mesh and every other weapon using it keep the original material."""
