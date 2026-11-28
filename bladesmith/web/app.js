@@ -126,6 +126,10 @@ function renderPreview() {
     notes.push(el("div", { class: "warn" }, icon("warn"), ` ${skin.kind} look on a ${base.kind} weapon: hitboxes and animations stay with the base, the blade may not line up.`));
   if (skin && skin.blades !== base.blades)
     notes.push(el("div", { class: "warn" }, icon("warn"), ` ${base.name} has ${base.blades} blade(s), ${skin.name} has ${skin.blades}. Only matching slots change.`));
+  if (base.key === "SnakeDual" && skin && skin.key !== base.key)
+    notes.push(el("div", {}, skin.phantom_mesh
+      ? `The ghost blade of the throw takes the ${skin.name} look too.`
+      : `The ghost blade of the throw keeps the viper's look: the game has no model of the ${skin.name} blade for it.`));
   if (base.fades)
     notes.push(el("div", {}, `${base.name} ends its trails with a fade. Pick effects marked fade: the others keep following the blade while you run.`));
   notes.push(el("div", {}, "Stats, perks, moveset and hitboxes always stay with the base weapon."));
