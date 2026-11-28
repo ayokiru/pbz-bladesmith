@@ -171,10 +171,12 @@ The window saves the same JSON, so you can start there and edit the file afterwa
 | `base`, `skin` | Weapon keys from `catalog.json`, the part after `Weapon_Hun_` (`Iron` is Jagged Steel). |
 | `slots` | Which blades of the base get the skin. Default: all of them. |
 | `scabbard` | Use the skin's scabbard. |
-| `trails` | Attack tag pattern (the part after `Weapon.Trail.`, wildcards allowed) mapped to an effect name or path. |
-| `trail_color` | A color preset from `bladesmith/presets` for the weapon's own trails. |
-| `blade_color` | `to`: the new color as `#RRGGBB`. `from`: the hue to replace in degrees, by default the look's main color. Its usual shade becomes exactly `to`. |
-| `effect_meshes` | Copy an effect attached to a blade with another mesh inside, like the ghost blade of the Crimson Viper throw. |
+| `skin_offset` | Keep the skin's own grip offset. Some blades only sit right in the hand with it. |
+| `grip_shift` | Move a blade along its hilt, in cm per slot: `{"1": -7}`. For a hilt the base's animations hold in another spot. |
+| `trails` | Attack tag pattern (the part after `Weapon.Trail.`, wildcards allowed) mapped to an effect name or path, or `"none"` for no trail. |
+| `trail_color` | A color preset for the trails: a name from `bladesmith/presets`, or the path of your own preset file. |
+| `blade_color` | `to`: the new color as `#RRGGBB`. `from`: the hue to replace in degrees, by default the look's main color. Its usual shade becomes exactly `to`. `"all": true` recolors the whole blade, grey steel included. `"mesh": true` also makes a copy of the blade mesh, for blades that ignore the new material otherwise. |
+| `effect_meshes` | Copy an effect attached to a blade with another mesh inside, like the ghost blade of the Crimson Viper throw. A White Serpent & Crimson Viper skin gets this on its own when the game has a mesh of the skin's blade (Sanguine, Sanguine Twin, Sanguine Reach, Jagged Steel, Bonesaw, Tianxuan Bronze Sword, Baishan Stormswords). |
 
 Each pak needs its own name. Two paks that change the same weapon conflict; paks for different weapons work together.
 

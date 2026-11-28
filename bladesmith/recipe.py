@@ -29,6 +29,18 @@ from .catalog import load_weapon
 from .game import Game
 
 PAK_NAME = re.compile(r"^[A-Za-z0-9_\-]+$")
+# a weapon's blade as a static mesh, from an effect that shows the blade (a buff glow, a throw); the ghost blade of the
+# Crimson Viper's throw can show it. Weapons missing here have no such mesh, or only one that isn't the whole blade
+PHANTOM_MESH = {
+    "Tang": "SM_FX_Tang_401",                    # NS_Weapon_TangBuff_401
+    "Double": "SM_FX_DoubleBlade_101",           # NS_Weapon_Tang_DoubleBlade_Buff_101
+    "Long": "SM_FX_LongBlade_101",               # NS_Weapon_LongBlade_BuffLow_101
+    "Iron": "SM_FX_IronBlade_301",               # NS_Weapon_Iron_ChargedBuff_301
+    "Jigsaw": "SM_FX_SawBlade_101",              # NS_SawBlade_Buff_102
+    "TianXuanQingTongJian": "SM_FX_BronzeSword_001",  # NS_Weapon_BronzeSword_Buff_301
+    "ShuangYue": "SM_FX_ShuangYue_401",          # NS_ShuangYue_Bullet_402: the thrown axe
+    "BaiShanFengLeiJian": "SM_FX_YuBi_Weapon_101",  # NS_Weapon_FengLei_WindSwordPowerUp_201 (in-game test 28.11)
+}
 
 
 def _kind_family(kind: str) -> str:
@@ -90,6 +102,14 @@ class Builder:
                 self.log.append(f"  slot {i}: {b.mesh.rsplit('/', 1)[1] if b.mesh else '?'} -> {s.mesh.rsplit('/', 1)[1]}"
                                 + (f" (dropped {', '.join(dropped)})" if dropped else "")
                                 + (f" (skin's {', '.join(kept)})" if kept else ""))
+            # the Crimson Viper's throw shows a ghost of the short blade: an effect with its own static mesh, which a
+            # skin doesn't reach. Skins whose blade exists as an effect mesh (their buff glows use it) get it there too
+            if base.key == "SnakeDual" and 1 in slots and "effect_meshes" not in w:
+                mesh = PHANTOM_MESH.get(skin.key)
+                if mesh:
+                    w = {**w, "effect_meshes": [{"slot": 1, "system": "NS_SnakeDual_PhantomSword_001", "mesh": mesh}]}
+                else:
+                    self.log.append(f"  slot 1: the throw's ghost blade keeps its look, {skin.key} has no effect mesh")
             if w.get("scabbard"):
                 for i in slots:
                     s = skin.slots[min(i, len(skin.slots) - 1)]
