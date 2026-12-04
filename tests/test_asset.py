@@ -179,3 +179,23 @@ class ExtractErrorTests(unittest.TestCase):
             with self.assertRaises(tools.ToolError) as e:
                 g.legacy_file("/Game/X/DT_WeaponData")
         self.assertIn("failed to fill whole buffer", str(e.exception))
+
+
+class OfflineTests(unittest.TestCase):
+    def test_no_game_keeps_the_cache_and_names_what_is_missing(self):
+        import tempfile
+        from pathlib import Path
+        from bladesmith import game, tools
+        from bladesmith.config import Config
+        root = Path(tempfile.mkdtemp())
+        cache = root / "cache"
+        (cache / "legacy").mkdir(parents=True)
+        (cache / "game.txt").write_text("abc123", encoding="utf-8")
+        (cache / "index.json").write_text('{"/Game/X": "ProjectPBZ/Content/X"}', encoding="utf-8")
+        cfg = Config(root / "NoGame", "0x0", Path("retoc.exe"), Path("UAssetGUI.exe"), "PBZ", cache)
+        g = game.Game(cfg)
+        self.assertTrue(g.offline)
+        self.assertEqual((cache / "game.txt").read_text(encoding="utf-8"), "abc123")
+        self.assertTrue((cache / "index.json").exists())  # not wiped
+        with self.assertRaises(tools.ToolError):
+            g.legacy_file("/Game/X")

@@ -115,15 +115,17 @@ def load(path: str | os.PathLike | None = None) -> Config:
         return q if q.is_absolute() else base / q
 
     game = path_of("game_dir", None) or find_game()
-    if not is_game_dir(game):
+    cache_dir = path_of("cache_dir", USER_DIR / "cache")
+    # offline: the game is gone but a cache read from it is still there (see Game); builds use what it holds
+    if not is_game_dir(game) and not (cache_dir / "game.txt").is_file():
         raise ConfigError("game", "Bladesmith couldn't find Phantom Blade Zero. Pick the game folder, the one that contains ProjectPBZ.")
     cfg = Config(
-        game_dir=game,
+        game_dir=game or Path("."),
         aes_key=raw.get("aes_key", PBZ_AES),
         retoc=path_of("retoc", APP_DIR / "tools" / "retoc.exe"),
         uassetgui=path_of("uassetgui", APP_DIR / "tools" / "UAssetGUI.exe"),
         mappings=raw.get("mappings", "PBZ"),
-        cache_dir=path_of("cache_dir", USER_DIR / "cache"),
+        cache_dir=cache_dir,
     )
     for tool in (cfg.retoc, cfg.uassetgui):
         if not tool.exists():

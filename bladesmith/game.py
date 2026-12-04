@@ -36,12 +36,16 @@ def mount_of(rel: str) -> str:
 
 
 class Game:
+    offline = False  # set in __init__: no game files, only the cache read from them
+
     def __init__(self, cfg: Config):
         self.cfg = cfg
         self.legacy = cfg.cache_dir / "legacy"
         self.json_dir = cfg.cache_dir / "json"
-        self._fingerprint = game_fingerprint(cfg.paks_dir)
         stamp = cfg.cache_dir / "game.txt"
+        # offline: no game files, only a cache read from them earlier; never wipe it, it can't be read again
+        self.offline = not cfg.paks_dir.is_dir() and stamp.is_file()
+        self._fingerprint = stamp.read_text(encoding="utf-8") if self.offline else game_fingerprint(cfg.paks_dir)
         if not stamp.exists() or stamp.read_text(encoding="utf-8") != self._fingerprint:
             for name in GAME_DERIVED:  # never reuse assets extracted from another game version
                 p = cfg.cache_dir / name
@@ -114,6 +118,7 @@ class Game:
         f = self.legacy / (self.rel(package) + ".uasset")
         out = ""
         if not f.exists():
+            self._need_game([package])
             out = tools.extract(self.cfg, [self.rel(package).split("/", 1)[1] + "."], self.legacy)
         if not f.exists():
             why = [ln.strip() for ln in out.splitlines() if "fail" in ln.lower() or "error" in ln.lower()]
@@ -123,7 +128,13 @@ class Game:
     def ensure(self, packages: list[str]) -> None:
         missing = sorted({self.rel(p) for p in packages if not (self.legacy / (self.rel(p) + ".uasset")).exists()})
         if missing:
+            self._need_game(missing)
             tools.extract(self.cfg, [r.split("/", 1)[1] + "." for r in missing], self.legacy)
+
+    def _need_game(self, missing: list[str]) -> None:
+        if self.offline:
+            raise tools.ToolError(f"{len(missing)} game file(s) aren't in the offline cache, e.g. {missing[0]}. "
+                                  "Install the game to read them.")
 
     def json_of(self, package: str, mapped: bool = True) -> dict:
         self.read.add(self.canon(package))  # a cached JSON skips legacy_file, so record it here too
