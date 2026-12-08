@@ -75,9 +75,13 @@ class Cdp:
 
 
 def main():
-    shutil.rmtree(ROOT, ignore_errors=True)
+    shutil.rmtree("\\\\?\\" + str(ROOT), ignore_errors=True)  # \\?\: a seeded cache leaves paths past 260 characters
     APP.parent.mkdir(parents=True)
     LOCAL.mkdir(parents=True)
+    if os.environ.get("BLADESMITH_TEST_CACHE"):  # no game installed: start from a cache read from it earlier
+        # \\?\ paths: the game's deep folders under this long test folder pass the 260-character limit
+        shutil.copytree("\\\\?\\" + os.path.abspath(os.environ["BLADESMITH_TEST_CACHE"]),
+                        "\\\\?\\" + str(LOCAL / "Bladesmith" / "cache"))
     with zipfile.ZipFile(ZIP) as z:
         z.extractall(APP.parent)
     marked = 0

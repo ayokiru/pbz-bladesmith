@@ -198,6 +198,7 @@ class OfflineTests(unittest.TestCase):
         self.assertTrue(g.offline)
         self.assertEqual((cache / "game.txt").read_text(encoding="utf-8"), "abc123")
         self.assertTrue((cache / "index.json").exists())  # not wiped
+        g.ensure(["/Game/X"])  # a prefetch (the trail library asks for every trail) skips what the cache lacks
         with self.assertRaises(tools.ToolError):
             g.legacy_file("/Game/X")
 

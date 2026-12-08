@@ -128,8 +128,7 @@ class Game:
 
     def ensure(self, packages: list[str]) -> None:
         missing = sorted({self.rel(p) for p in packages if not (self.legacy / (self.rel(p) + ".uasset")).exists()})
-        if missing:
-            self._need_game(missing)
+        if missing and not self.offline:  # offline, a file that is really read fails in legacy_file instead
             tools.extract(self.cfg, [r.split("/", 1)[1] + "." for r in missing], self.legacy)
 
     def _need_game(self, missing: list[str]) -> None:
