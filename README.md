@@ -99,6 +99,9 @@ missing.
 Close the game before you press **Build & install**, since the game locks the files in `~mods`. Everything you
 installed shows up under **Installed**, where you can open a pak's recipe again or remove it.
 
+Uninstalled the game? Bladesmith keeps building from its cache of what it read from the game. Only weapons and effects
+it never read need the game back.
+
 <p align="center">
   <img src="docs/images/screenshot-installed.png" alt="Installed paks: each pak with its weapons, Edit and Remove" width="100%">
 </p>
@@ -200,7 +203,8 @@ such a reference folder, and `python -m unittest` runs the checks that need no g
 - [retoc](https://github.com/trumank/retoc) by trumank and Archengius
 - [UAssetGUI and UAssetAPI](https://github.com/atenfyr/UAssetGUI) by atenfyr
 - [repak](https://github.com/trumank/repak) by trumank, used once to read the weapon names from the game
-- Game mappings: [USMAP File (Proper)](https://www.nexusmods.com/phantombladezero/mods/55)
+- Game mappings: [USMAP File (Proper)](https://www.nexusmods.com/phantombladezero/mods/55), plus one property the
+  28 November patch added ([`dev/usmap_add_prop.py`](dev/usmap_add_prop.py))
 
 Phantom Blade Zero belongs to S-GAME. Bladesmith is a fan-made tool and is not affiliated with S-GAME.
 

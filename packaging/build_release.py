@@ -40,7 +40,8 @@ or delete the three zzz_*_P files there by hand.
 Bladesmith keeps its cache in %LOCALAPPDATA%\\Bladesmith. Delete that folder to start fresh.
 
 tools\\ holds retoc (with a patch for the game's split containers), UAssetGUI and the game's mappings
-(USMAP File (Proper) by Kintaro). Their licenses are in licenses\\.
+(USMAP File (Proper) by Kintaro, plus one property the game's 28 November patch added, see dev\\usmap_add_prop.py
+in the source). Their licenses are in licenses\\.
 """
 
 
