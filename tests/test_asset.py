@@ -193,6 +193,7 @@ class OfflineTests(unittest.TestCase):
         (cache / "game.txt").write_text("abc123", encoding="utf-8")
         (cache / "index.json").write_text('{"/Game/X": "ProjectPBZ/Content/X"}', encoding="utf-8")
         cfg = Config(root / "NoGame", "0x0", Path("retoc.exe"), Path("UAssetGUI.exe"), "PBZ", cache)
+        cfg.mods_dir.mkdir(parents=True)  # what Steam leaves behind after an uninstall
         g = game.Game(cfg)
         self.assertTrue(g.offline)
         self.assertEqual((cache / "game.txt").read_text(encoding="utf-8"), "abc123")

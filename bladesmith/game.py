@@ -44,7 +44,8 @@ class Game:
         self.json_dir = cfg.cache_dir / "json"
         stamp = cfg.cache_dir / "game.txt"
         # offline: no game files, only a cache read from them earlier; never wipe it, it can't be read again
-        self.offline = not cfg.paks_dir.is_dir() and stamp.is_file()
+        # Steam's uninstall leaves Paks\~mods behind, so look for the game's containers, not the folder
+        self.offline = stamp.is_file() and not any(cfg.paks_dir.glob("*.utoc"))
         self._fingerprint = stamp.read_text(encoding="utf-8") if self.offline else game_fingerprint(cfg.paks_dir)
         if not stamp.exists() or stamp.read_text(encoding="utf-8") != self._fingerprint:
             for name in GAME_DERIVED:  # never reuse assets extracted from another game version
