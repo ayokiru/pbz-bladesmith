@@ -200,3 +200,14 @@ class OfflineTests(unittest.TestCase):
         self.assertTrue((cache / "index.json").exists())  # not wiped
         with self.assertRaises(tools.ToolError):
             g.legacy_file("/Game/X")
+
+    def test_leftover_mods_folder_is_not_a_game(self):
+        import tempfile
+        from pathlib import Path
+        from bladesmith.config import is_game_dir
+        game = Path(tempfile.mkdtemp())
+        paks = game / "ProjectPBZ" / "Content" / "Paks"
+        (paks / "~mods").mkdir(parents=True)
+        self.assertFalse(is_game_dir(game))
+        (paks / "pakchunk0-WindowsClient.utoc").write_bytes(b"")
+        self.assertTrue(is_game_dir(game))

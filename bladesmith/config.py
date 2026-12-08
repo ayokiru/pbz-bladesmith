@@ -46,7 +46,8 @@ class Config:
 
 
 def is_game_dir(p: Path | None) -> bool:
-    return bool(p) and (Path(p) / "ProjectPBZ" / "Content" / "Paks").is_dir()
+    # the game's containers, not just the folder: Steam's uninstall leaves Paks\~mods behind
+    return bool(p) and any((Path(p) / "ProjectPBZ" / "Content" / "Paks").glob("*.utoc"))
 
 
 def find_game() -> Path | None:

@@ -134,7 +134,7 @@ class Api:
             return {"ok": False}
         folder = Path(res[0] if isinstance(res, (list, tuple)) else res)
         if not config.is_game_dir(folder):
-            return {"ok": False, "error": f"No ProjectPBZ\\Content\\Paks inside {folder}. Pick the folder Steam installed the game to."}
+            return {"ok": False, "error": f"No game files in ProjectPBZ\\Content\\Paks inside {folder}. Pick the folder Steam installed the game to."}
         config.save_game_dir(folder)
         return {"ok": True}
 
